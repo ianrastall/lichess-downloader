@@ -1,0 +1,4 @@
+{"fen":"2bq1rk1/pr3ppn/1p2p3/7P/2pP1B1P/2P5/PPQ2PB1/R3R1K1 w - -","evals":[{"pvs":[{"cp":311,"line":"g2e4 f7f5 e4b7"}],"knodes":206765,"depth":36},{"pvs":[{"cp":292,"line":"g2e4 f7f5"},{"cp":277,"line":"f4g3 f7f5"}],"knodes":92958,"depth":34}]}
+{"fen":"8/8/8/8/8/2k5/1q6/K7 w - -","evals":[{"pvs":[{"mate":-1,"line":"a1b2"}],"knodes":5,"depth":20}]}
+{"fen":"8/8/8/8
+{"fen":"8/8/8/4k3/8/8/8/4K2R w K -","evals":[]}

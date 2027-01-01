@@ -1,0 +1,7 @@
+* text=auto
+*.dll binary
+*.ico binary
+*.zst binary
+/tests/data/** -text
+*.sh text eol=lf
+third_party/zstd/zstd.h -text

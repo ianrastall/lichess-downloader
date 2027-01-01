@@ -1,0 +1,9 @@
+LIBRARY libzstd.dll
+EXPORTS
+    ZSTD_createDStream
+    ZSTD_freeDStream
+    ZSTD_decompressStream
+    ZSTD_DCtx_setParameter
+    ZSTD_isError
+    ZSTD_getErrorName
+    ZSTD_versionString

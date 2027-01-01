@@ -1,0 +1,32 @@
+find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets)
+set(CMAKE_AUTOMOC ON)
+add_library(lichess_vm STATIC ../viewmodels/background.hpp ../viewmodels/months_model.cpp ../viewmodels/months_model.hpp ../viewmodels/queue_model.cpp ../viewmodels/queue_model.hpp
+    ../viewmodels/download_model.cpp ../viewmodels/download_model.hpp ../services/settings.cpp ../services/settings.hpp ../services/token_store.cpp ../services/token_store.hpp)
+target_include_directories(lichess_vm PUBLIC ../viewmodels ../services)
+target_link_libraries(lichess_vm PUBLIC Qt6::Core lichess_services advapi32)
+configure_file(icon.rc.in "${CMAKE_CURRENT_BINARY_DIR}/icon.rc" @ONLY)
+qt_add_executable(LichessDownloader WIN32 "${CMAKE_CURRENT_BINARY_DIR}/icon.rc" main.cpp main_window.cpp main_window.hpp forms.cpp forms.hpp placement.hpp queue_panel.cpp queue_panel.hpp
+    smoke.cpp smoke.hpp theme.hpp)
+target_link_libraries(LichessDownloader PRIVATE lichess_vm Qt6::Widgets shell32)
+foreach(t lichess_vm LichessDownloader)
+    target_compile_options(${t} PRIVATE ${owned_options})
+endforeach()
+if(BUILD_TESTING)
+    add_executable(viewmodels_test ../tests/viewmodels.cpp)
+    target_link_libraries(viewmodels_test PRIVATE lichess_vm)
+    target_compile_options(viewmodels_test PRIVATE ${owned_options})
+    add_test(NAME viewmodels COMMAND viewmodels_test)
+    # Off screen, Qt takes its fonts from a folder. The usual one of Windows makes sizes and pictures real.
+    foreach(f segoeui segoeuib seguisym)
+        file(COPY "$ENV{SystemRoot}/Fonts/${f}.ttf" DESTINATION "${CMAKE_BINARY_DIR}/fonts")
+    endforeach()
+    foreach(t screen screen-150 screen-small)
+        add_test(NAME app.${t} COMMAND LichessDownloader --smoke-test "${CMAKE_BINARY_DIR}/pictures-${t}" WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/tests")
+    endforeach()
+    set_tests_properties(viewmodels app.screen app.screen-150 app.screen-small PROPERTIES TIMEOUT 40
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_FONTDIR=${CMAKE_BINARY_DIR}/fonts;QT_PLUGIN_PATH=$<TARGET_FILE_DIR:Qt6::Core>/../plugins"
+        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
+    foreach(t screen screen-150 screen-small)
+        set_property(TEST app.${t} APPEND PROPERTY ENVIRONMENT_MODIFICATION "QT_QPA_PLATFORM=set:offscreen:configfile=${t}.json")
+    endforeach()
+endif()
